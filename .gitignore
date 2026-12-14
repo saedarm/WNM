@@ -46,3 +46,12 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Firebase config (contains API keys)
+**/google-services.json
+**/GoogleService-Info.plist
+
+# Environment / API keys
+.env
+*.env
+local.properties
