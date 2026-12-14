@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "329058388297",
+    "project_id": "wings-near-me-8ebf5",
+    "storage_bucket": "wings-near-me-8ebf5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:329058388297:android:9c9ff32f3551767c747298",
+        "android_client_info": {
+          "package_name": "com.saedarm.wings_near_me"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA6yfKjQq1GReI2sRsww4HTAARdowba6Vk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:329058388297:android:9c9ff32f3551767c747298",
+        "android_client_info": {
+          "package_name": "com.saedarm.wingsnearme"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA6yfKjQq1GReI2sRsww4HTAARdowba6Vk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
