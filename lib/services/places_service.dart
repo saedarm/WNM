@@ -93,7 +93,7 @@ class PlacesService {
   }
 
   /// Search for wing / chicken restaurants near a location.
-  /// Uses the Places Nearby Search API with keyword "wings" or "chicken wings".
+  /// Uses the Places API (New) Text Search endpoint.
   /// [radiusMeters] defaults to 8000 (~5 miles).
   Future<List<NearbyRestaurant>> nearbyWingSearch(
     double lat,
@@ -101,43 +101,60 @@ class PlacesService {
     int radiusMeters = 8000,
   }) async {
     final url = Uri.parse(
-      'https://maps.googleapis.com/maps/api/place/nearbysearch/json'
-      '?location=$lat,$lng'
-      '&radius=$radiusMeters'
-      '&type=restaurant'
-      '&keyword=${Uri.encodeComponent('chicken wings')}'
-      '&key=$_apiKey',
+      'https://places.googleapis.com/v1/places:searchText',
     );
 
-    final res = await http.get(url);
+    final body = json.encode({
+      'textQuery': 'chicken wings',
+      'locationBias': {
+        'circle': {
+          'center': {'latitude': lat, 'longitude': lng},
+          'radius': radiusMeters.toDouble(),
+        },
+      },
+      'maxResultCount': 20,
+    });
+
+    final res = await http.post(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Goog-Api-Key': _apiKey,
+        'X-Goog-FieldMask':
+            'places.id,places.displayName,places.formattedAddress,'
+            'places.location,places.rating,places.userRatingCount,'
+            'places.currentOpeningHours,places.photos',
+      },
+      body: body,
+    );
+
     if (res.statusCode != 200) return [];
     final data = json.decode(res.body);
-    final results = data['results'] as List<dynamic>? ?? [];
+    final results = data['places'] as List<dynamic>? ?? [];
 
     return results.map((r) {
-      final loc = r['geometry']?['location'];
+      final loc = r['location'];
       final photos = r['photos'] as List<dynamic>?;
       return NearbyRestaurant(
-        placeId: r['place_id'] as String? ?? '',
-        name: r['name'] as String? ?? '',
-        address: r['vicinity'] as String? ?? '',
-        lat: (loc?['lat'] as num?)?.toDouble() ?? 0,
-        lng: (loc?['lng'] as num?)?.toDouble() ?? 0,
+        placeId: r['id'] as String? ?? '',
+        name: (r['displayName']?['text']) as String? ?? '',
+        address: r['formattedAddress'] as String? ?? '',
+        lat: (loc?['latitude'] as num?)?.toDouble() ?? 0,
+        lng: (loc?['longitude'] as num?)?.toDouble() ?? 0,
         rating: (r['rating'] as num?)?.toDouble(),
-        totalRatings: r['user_ratings_total'] as int?,
-        isOpen: r['opening_hours']?['open_now'] == true,
+        totalRatings: r['userRatingCount'] as int?,
+        isOpen: r['currentOpeningHours']?['openNow'] == true,
         photoRef: photos != null && photos.isNotEmpty
-            ? photos[0]['photo_reference'] as String?
+            ? photos[0]['name'] as String?
             : null,
       );
     }).toList();
   }
 
-  /// Build a photo URL from a photo_reference.
+  /// Build a photo URL from a Places (New) photo resource name.
   String photoUrl(String photoRef, {int maxWidth = 400}) {
-    return 'https://maps.googleapis.com/maps/api/place/photo'
-        '?maxwidth=$maxWidth'
-        '&photo_reference=$photoRef'
+    return 'https://places.googleapis.com/v1/$photoRef/media'
+        '?maxWidthPx=$maxWidth'
         '&key=$_apiKey';
   }
 }
