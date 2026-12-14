@@ -85,6 +85,13 @@ class _AddEditScreenState extends State<AddEditScreen> {
       _loadExperience(args['id'] as String);
     } else if (!_isEdit && _localId.isEmpty) {
       _localId = _uuid.v4();
+      // Pre-fill from map selection (restaurant, address, lat, lng)
+      if (args != null && args.containsKey('restaurant')) {
+        _restaurantCtrl.text = args['restaurant'] as String? ?? '';
+        _addressCtrl.text = args['address'] as String? ?? '';
+        _lat = args['lat'] as double?;
+        _lng = args['lng'] as double?;
+      }
     }
   }
 
